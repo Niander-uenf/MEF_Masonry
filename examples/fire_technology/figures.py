@@ -127,17 +127,16 @@ def plan(ax, v, cmap, vmin, vmax):
 
 
 def series(z):
-    """load, bed-joint closure and damaged ceramic at the end of heating and at every load increment"""
+    """load, closed bed-joint area and damaged ceramic at the end of heating and at every load increment"""
     ph = z["phase"]
     ih = np.nonzero(ph == "heating")[0]
     il = np.nonzero(ph == "load")[0]
     inc = np.r_[ih[-1], il] if len(ih) else il
     disp = np.r_[0.0, z["label"][il] * 1e3] if len(ih) else z["label"][il] * 1e3
-    nj = len(z["ij"])
     vol = z["vol_ceramic"].astype(float)
     return dict(
         increment=inc, displacement_mm=disp, load_kN=z["load_N"][inc] / 1e3,
-        bed_joint_closed_frac=np.array([np.unpackbits(z["joint_contact"][i])[:nj][z["bed"]].mean() for i in inc]),
+        bed_joint_area_closed_frac=z["contact_fraction"][inc],     # closed share of the bed-joint area (Step.contact)
         ceramic_d_gt_half_vol_frac=np.array([(vol * (z["d"][i].astype(float) > 0.5)).sum() / vol.sum() for i in inc]),
         ceramic_dt_gt_half_vol_frac=np.array([(vol * (z["dt"][i].astype(float) > 0.5)).sum() / vol.sum() for i in inc]),
         converged=z["converged"][inc].astype(bool))
@@ -150,7 +149,7 @@ LS = {"30C": ":", "600C": "-", "800C": "--", "1000C": "-."}
 CM_D = plt.get_cmap("Purples")
 CM_T = plt.get_cmap("inferno")
 CM_C = ListedColormap(["#F2F2F2", "#4D4D4D"])
-SER_KEYS = ["increment", "displacement_mm", "load_kN", "bed_joint_closed_frac", "ceramic_d_gt_half_vol_frac",
+SER_KEYS = ["increment", "displacement_mm", "load_kN", "bed_joint_area_closed_frac", "ceramic_d_gt_half_vol_frac",
             "ceramic_dt_gt_half_vol_frac", "converged"]
 
 # ---------------------------------------------------------------- prism and mesh
@@ -335,7 +334,7 @@ for k in keys4:
     ax_a.plot(s["displacement_mm"], s["load_kN"], color=col, lw=1.3, ls=LS[k])
     nc = ~s["converged"]
     ax_a.plot(s["displacement_mm"][nc], s["load_kN"][nc], ls="none", marker="o", ms=3.5, mfc="white", mec=col, mew=0.8)
-    ax_c.plot(s["displacement_mm"], 100 * s["bed_joint_closed_frac"], color=col, lw=1.3, ls=LS[k])
+    ax_c.plot(s["displacement_mm"], 100 * s["bed_joint_area_closed_frac"], color=col, lw=1.3, ls=LS[k])
     ax_d.plot(s["displacement_mm"], 100 * s["ceramic_d_gt_half_vol_frac"], color=col, lw=1.3, ls=LS[k])
 hand = [Line2D([], [], color=CT[k][0], ls=LS[k], lw=1.3, label=CT[k][1]) for k in keys4]
 hand.append(Line2D([], [], ls="none", marker="o", ms=3.5, mfc="white", mec="#4D4D4D", label="not converged\n(60 iterations)"))
@@ -402,7 +401,7 @@ write_csv("fig_crack_closure", ["case"] + SER_KEYS + ["crack_closure", "temperat
 for k in RUNS:
     s = SER[k]
     i = int(np.argmax(s["load_kN"]))
-    print(f"{k:16s} peak {s['load_kN'][i]:6.2f} kN at {s['displacement_mm'][i]:.3f} mm; bed joints closed at the peak "
-          f"{100 * s['bed_joint_closed_frac'][i]:.0f}%; ceramic with d > 0.5 at the start {100 * s['ceramic_d_gt_half_vol_frac'][0]:.1f}%, "
+    print(f"{k:16s} peak {s['load_kN'][i]:6.2f} kN at {s['displacement_mm'][i]:.3f} mm; bed-joint area closed at the peak "
+          f"{100 * s['bed_joint_area_closed_frac'][i]:.0f}%; ceramic with d > 0.5 at the start {100 * s['ceramic_d_gt_half_vol_frac'][0]:.1f}%, "
           f"at the peak {100 * s['ceramic_d_gt_half_vol_frac'][i]:.1f}%; {int((~s['converged']).sum())} increments not converged")
 print("Figures and CSV files in", a.out)
