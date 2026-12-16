@@ -6,3 +6,5 @@ dist/
 results_app/
 results/vtk/
 .DS_Store
+results/fire_technology/states/
+results/fire_technology/figures/

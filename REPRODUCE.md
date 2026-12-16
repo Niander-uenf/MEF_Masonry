@@ -31,3 +31,22 @@ the recommended mesh.
 
 Version 2.0.0 only translated the program into English: the solver is that of
 version 1.0.1, and the results in `results/` were regenerated with 2.0.0.
+
+## Paper on crack closure in heated BCEPQ prisms (draft for Fire Technology)
+
+The scripts are in `examples/fire_technology/`. The runs keep the state of every
+increment (displacements, tensile, compressive and effective damage of the
+ceramic, contact of every joint element) in one `.npz` per run, 2 to 4 MB each,
+in `results/fire_technology/states/`, which is not kept in the repository. The
+values drawn in each figure are kept in `examples/fire_technology/figure_data/`.
+Times are for one core of an Intel Xeon at 2.3 GHz per run.
+
+| What | How to repeat it | Output | Time |
+|---|---|---|---|
+| Calibrated prism at 30, 600, 800 and 1000 °C, states kept | `python examples/fire_technology/prism_fields.py` | `results/fire_technology/summary_30_600_800_1000.csv`, `load_displacement_prism_*C.csv`, `states/prism_*C.npz` | 30 min |
+| Same prism at 600 and 800 °C without crack closure | `python examples/fire_technology/prism_fields.py --temperatures 600 800 --no-closure` | `results/fire_technology/summary_no_closure_600_800.csv`, `load_displacement_prism_*C_no_closure.csv`, `states/prism_*C_no_closure.npz` | 12 min |
+| Figures and their data (prism and mesh; fields after heating; damage evolution at 600 °C; load, joint closure and damage at 30 to 1000 °C; with and without crack closure) | `python examples/fire_technology/figures.py` | `results/fire_technology/figures/fig_*.png` and `fig_*.csv` | 10 s |
+
+The summaries in `results/fire_technology/` come from three runs (30, 600 and
+1000 °C together; 800 °C alone; the two runs without closure), so the first
+command above writes one summary file where the repository holds two.

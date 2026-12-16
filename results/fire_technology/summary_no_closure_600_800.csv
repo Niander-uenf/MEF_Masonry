@@ -1,0 +1,3 @@
+T_target_C,crack_closure,peak_model_kN,peak_test_kN,difference_pct,delta_at_peak_mm,ceramic_d_above_0.5_after_heating_pct,increments_not_converged,increments_kept,time_s
+600,0,65.19,97.9,-33.4,0.352,13.63,1,42,462
+800,0,63.77,98.9,-35.5,0.320,17.29,0,28,274
